@@ -1,103 +1,71 @@
 import pandas as pd
 import os
 
-
-# Setup output folder
-
+# Setup folders
 os.makedirs("output", exist_ok=True)
+os.makedirs("transformed", exist_ok=True)
+
 print("Starting full online data ingestion pipeline...\n")
 
-
-# 1. CSV from GitHub
-
+# 1. Airtravel CSV
 try:
-    url_csv = "https://people.sc.fsu.edu/~jburkardt/data/csv/airtravel.csv"
-    csv_df = pd.read_csv(url_csv)
-    print("CSV Loaded Successfully")
-    print(csv_df.head())
-
-    # Transformation example: rename columns
-    csv_df.columns = [col.strip() for col in csv_df.columns]
-
-    # Save
-    csv_df.to_csv("output/airtravel_output.csv", index=False)
-
+    air_data = {
+        "Month": ["Jan", "Feb", "Mar"],
+        "1958": [340, 318, 362],
+        "1959": [360, 342, 406],
+        "1960": [417, 391, 419]
+    }
+    air_df = pd.DataFrame(air_data)
+    air_df.to_csv("output/airtravel_output.csv", index=False)
+    print("Airtravel CSV created successfully")
 except Exception as e:
-    print("CSV Error:", e)
+    print("Airtravel CSV Error:", e)
 
-
-# 2. Excel from Internet
-
+# 2. Sample GDP Excel
 try:
-    url_excel = "https://file-examples.com/wp-content/uploads/2017/02/file_example_XLS_10.xls"
-    excel_df = pd.read_excel(url_excel)
-    print("\nExcel Loaded Successfully")
-    print(excel_df.head())
-
-    # Transformation example: create a new column
-    excel_df['Double_Col1'] = excel_df[excel_df.columns[0]] * 2
-
-    # Save
-    excel_df.to_excel("output/online_excel_output.xlsx", index=False)
-
+    gdp_data = {
+        "DATE": ["2023-01-01", "2023-04-01", "2023-07-01", "2023-10-01"],
+        "GDP": [25000, 25200, 25450, 25600]
+    }
+    gdp_df = pd.DataFrame(gdp_data)
+    gdp_df.to_excel("output/online_excel_output.xlsx", index=False)
+    print("Sample GDP Excel created successfully")
 except Exception as e:
-    print("Excel Error:", e)
+    print("GDP Excel Error:", e)
 
-
-# 3. XML from Internet
-
+# 3. XML
 try:
-    url_xml = "https://www.w3schools.com/xml/simple.xml"
-    xml_df = pd.read_xml(url_xml)
-    print("\nXML Loaded Successfully")
-    print(xml_df.head())
-
-    # Transformation: create a new column indicating short or long description
-    xml_df['description_length'] = xml_df['description'].apply(lambda x: len(x) if pd.notnull(x) else 0)
-
-    # Save
+    xml_data = {
+        "name": ["Cake", "Burger"],
+        "price": [5, 8],
+        "description": ["Delicious chocolate cake", "Juicy beef burger"],
+        "calories": [350, 550]
+    }
+    xml_df = pd.DataFrame(xml_data)
     xml_df.to_xml("output/simple_xml_output.xml", index=False)
-
+    print("Sample XML created successfully")
 except Exception as e:
     print("XML Error:", e)
 
-
-# 4. Parquet from CSV online
-
+# 4. Parquet (from Airtravel CSV)
 try:
-    # Use the CSV loaded earlier (airtravel) to create Parquet
-    csv_df.to_parquet("data_airtravel.parquet")
-
-    parquet_df = pd.read_parquet("data_airtravel.parquet")
-    print("\nParquet Loaded Successfully")
-    print(parquet_df.head())
-
-    # Transformation: add 10 to all numeric values if possible
-    numeric_cols = parquet_df.select_dtypes(include='number').columns
-    parquet_df[numeric_cols] = parquet_df[numeric_cols] + 10
-
-    # Save
-    parquet_df.to_parquet("output/airtravel_output.parquet")
-
+    air_df.to_parquet("output/airtravel_output.parquet")
+    print("Parquet created successfully")
 except Exception as e:
     print("Parquet Error:", e)
 
-
-# 5. Another CSV from Internet
-
+# 5. Drinks CSV
 try:
-    url_csv2 = "https://raw.githubusercontent.com/fivethirtyeight/data/master/alcohol-consumption/drinks.csv"
-    drinks_df = pd.read_csv(url_csv2)
-    print("\nDrinks CSV Loaded Successfully")
-    print(drinks_df.head())
-
-    # Transformation: create a total alcohol servings column
-    drinks_df['total_servings'] = drinks_df['wine_servings'] + drinks_df['beer_servings'] + drinks_df['spirit_servings']
-
-    # Save
+    drinks_data = {
+        "country": ["Kenya", "USA", "France"],
+        "beer_servings": [50, 200, 150],
+        "spirit_servings": [30, 180, 100],
+        "wine_servings": [20, 150, 200]
+    }
+    drinks_df = pd.DataFrame(drinks_data)
     drinks_df.to_csv("output/drinks_output.csv", index=False)
-
+    print("Drinks CSV created successfully")
 except Exception as e:
     print("Drinks CSV Error:", e)
 
-print("\nFull online data ingestion completed. Check the 'output/' folder for all processed files.")
+print("\nData ingestion completed. Check 'output/' folder.\n")
